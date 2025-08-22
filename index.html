@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1024">
+<title>Film Sims — Nostalgic Neg • Classic Chrome • Astia • ACROS • Velvia</title>
+<style>
+:root{
+  --bg:#0b0e13; --panel:#11151e; --panel2:#0e141d; --ink:#eceff6; --muted:#9fb0c3; --edge:#2a3445; --accent:#f0a567; --hi:#ffd7b1;
+  --r:14px; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+body{margin:0;background:#0a0e14;color:var(--ink);font:15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+.app{width:1000px;height:800px;margin:0 auto;background:radial-gradient(1200px 900px at 20% 0%, #0d1118 0%, #0a0e14 60%, #070b10 100%);box-shadow:0 20px 60px rgba(0,0,0,.45);border:1px solid #121722}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:linear-gradient(180deg,rgba(25,29,38,.92),rgba(17,21,30,.92));border-bottom:1px solid var(--edge)}
+h1{margin:0;font-size:18px;display:flex;align-items:center;gap:10px}
+.tag{font-size:12px;color:var(--hi);background:linear-gradient(180deg,rgba(240,165,103,.18),rgba(240,165,103,.08));border:1px solid rgba(240,165,103,.35);padding:2px 8px;border-radius:999px}
+.btn{background:linear-gradient(180deg,#1a2230,#141b27);border:1px solid #334154;color:#e9f0fb;border-radius:10px;padding:8px 12px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 2px 0 rgba(0,0,0,.35)}
+.btn.primary{background:linear-gradient(180deg,#3a281f,#2b2019);border-color:#6a4933;color:#ffd7b1}
+.btn.green{background:linear-gradient(180deg,#182b1a,#122315);border-color:#315c39;color:#c8f2c7}
+.btn.toggle{display:inline-flex;align-items:center;gap:8px}
+.btn[aria-pressed="true"]{outline:2px solid #7a9cff}
+.btnbar{display:flex;gap:8px;flex-wrap:wrap}
+.main{height:736px;display:grid;grid-template-columns:420px 1fr;gap:12px;padding:12px}
+.panel{position:relative;background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--edge);border-radius:var(--r);padding:10px;box-shadow:var(--shadow)}
+.panel:before{content:"";position:absolute;inset:0;border-radius:inherit;background:
+  radial-gradient(400px 200px at 12% 4%, rgba(255,255,255,.035), transparent 60%),
+  radial-gradient(500px 250px at 90% 0%, rgba(255,255,255,.025), transparent 65%),
+  repeating-linear-gradient(90deg, rgba(255,255,255,.03), rgba(255,255,255,.03) 1px, transparent 1px, transparent 3px);
+  pointer-events:none;mix-blend-mode:overlay}
+.panel h2{margin:6px 6px 10px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.leftCol{height:100%;overflow:auto}
+.previewPanel{height:100%;display:flex;flex-direction:column}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.status{color:var(--muted);font-size:13px}
+.minirow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kbd{border:1px solid #334053;border-radius:6px;padding:2px 6px;background:#0e1420;color:#cfd8e5;font-size:12px}
+.canvasWrap{flex:1;min-height:360px;border:1px solid var(--edge);border-radius:12px;overflow:hidden;display:grid;place-items:center;background:#0a0f15}
+#cv{display:block;width:100%;height:auto;max-height:100%}
+/* Controls */
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
+.row label{font-weight:700;letter-spacing:.2px}
+.row output{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.slider{appearance:none;width:100%;height:6px;border-radius:999px;background:#233044;outline:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.slider::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(180deg,#f0a567,#b66e37);border:2px solid #2b180d;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+select{width:100%;background:linear-gradient(180deg,#17202d,#121a26);border:1px solid #2b3647;color:#e9f0fb;border-radius:10px;padding:9px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+option{background:#0f1623;color:#e9f0fb}
+.section{border-top:1px dashed #2b3647;margin-top:12px;padding-top:10px}
+.subtle{color:var(--muted);font-size:13px}
+details.block{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.00));border:1px solid #2a3445;border-radius:12px;padding:8px;margin:8px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+details.block[open]{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.00))}
+details.block summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}
+details.block summary::-webkit-details-marker{display:none}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:999px;border:1px solid #334053;background:#0f1623;color:#cfd8e5;font-size:12px}
+.badge.ok{border-color:#2e6c35;color:#c8f2c7}
+.badge.off{opacity:.6}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Film Sims <span class="tag">Nostalgic Neg • Classic Chrome • Astia • ACROS • Velvia</span></h1>
+    <div class="btnbar">
+      <label class="btn" for="file">Open photo…</label>
+      <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/*" style="display:none">
+      <button class="btn" id="filmRoll">Process Film Roll…</button>
+      <input id="filmRollFiles" type="file" accept="image/jpeg,image/png,image/webp,image/*" multiple style="display:none">
+      <button class="btn primary" id="saveJpeg">Download JPEG (max)</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- LEFT: Controls -->
+    <section class="panel leftCol">
+      <h2>Render flow & status</h2>
+      <p class="subtle">Preview is a downscaled version (aspect ratio preserved). Export renders the <em>frozen</em> categories in full resolution. Each category requires <strong>Render</strong> and can be toggled <strong>On/Off</strong>.</p>
+
+      <!-- 1. Diffusion Filters -->
+      <details class="block" open>
+        <summary>
+          <strong>1) Diffusion Filters (pre-sim)</strong>
+          <span id="badge-filter" class="badge off">Not rendered</span>
+          <button id="toggleFilter" class="btn toggle" aria-pressed="true" type="button">On/Off</button>
+        </summary>
+        <div class="section">
+          <div class="row"><label for="filterType">Filter type</label></div>
+          <select id="filterType">
+            <option value="none">None</option>
+            <option value="blackmist">Black Mist / Pro Mist</option>
+            <option value="glimmer">Glimmerglass</option>
+          </select>
+          <div class="row"><label for="filterStrength">Strength</label><output id="o_filterStrength">25%</output></div>
+          <input id="filterStrength" class="slider" type="range" min="0" max="100" value="25">
+          <div class="btnbar"><button class="btn green" id="renderFilter">Render Filter</button></div>
+        </div>
+      </details>
+
+      <!-- 2. Film Sims -->
+      <details class="block" open>
+        <summary>
+          <strong>2) Film Simulation</strong>
+          <span id="badge-sim" class="badge off">Not rendered</span>
+          <button id="toggleSim" class="btn toggle" aria-pressed="true" type="button">On/Off</button>
+        </summary>
+        <div class="section">
+          <div class="row"><label for="sim">Select sim</label></div>
+          <select id="sim">
+            <option value="nostalgic">Nostalgic Neg.</option>
+            <option value="chrome">Classic Chrome</option>
+            <option value="astia">Astia</option>
+            <option value="acros">ACROS (B&W)</option>
+            <option value="velvia">Velvia</option>
+          </select>
+
+          <!-- Nostalgic -->
+          <div id="controls-nostalgic">
+            <div class="row"><label for="nostExp">Exposure (EV)</label><output id="o_nostExp">0.0</output></div>
+            <input id="nostExp" class="slider" type="range" min="-2" max="2" step="0.1" value="0">
+            <div class="row"><label for="strength">Intensity</label><output id="o_strength">80%</output></div>
+            <input id="strength" class="slider" type="range" min="0" max="100" value="80">
+            <div class="row"><label for="warmth">Warmth (WB)</label><output id="o_warmth">40%</output></div>
+            <input id="warmth" class="slider" type="range" min="0" max="100" value="40">
+            <div class="row"><label for="amber">Amber highlights</label><output id="o_amber">55%</output></div>
+            <input id="amber" class="slider" type="range" min="0" max="100" value="55">
+            <div class="row"><label for="depth">Shadow depth</label><output id="o_depth">35%</output></div>
+            <input id="depth" class="slider" type="range" min="0" max="100" value="35">
+            <div class="row"><label for="contrast">Contrast (S-curve)</label><output id="o_contrast">25%</output></div>
+            <input id="contrast" class="slider" type="range" min="0" max="100" value="25">
+            <div class="row"><label for="sat">Saturation trim</label><output id="o_sat">-10%</output></div>
+            <input id="sat" class="slider" type="range" min="-50" max="50" value="-10">
+          </div>
+
+          <!-- Classic Chrome -->
+          <div id="controls-chrome" style="display:none">
+            <div class="row"><label for="chromeExp">Exposure (EV)</label><output id="o_chromeExp">0.0</output></div>
+            <input id="chromeExp" class="slider" type="range" min="-2" max="2" step="0.1" value="0">
+            <div class="row"><label for="chromeStrength">Intensity</label><output id="o_chromeStrength">80%</output></div>
+            <input id="chromeStrength" class="slider" type="range" min="0" max="100" value="80">
+            <div class="row"><label for="chromeContrast">Contrast</label><output id="o_chromeContrast">40%</output></div>
+            <input id="chromeContrast" class="slider" type="range" min="0" max="100" value="40">
+            <div class="row"><label for="chromeSat">Saturation (muted)</label><output id="o_chromeSat">-30%</output></div>
+            <input id="chromeSat" class="slider" type="range" min="-60" max="20" value="-30">
+            <div class="row"><label for="chromeWB">Cool/Warm tone</label><output id="o_chromeWB">0%</output></div>
+            <input id="chromeWB" class="slider" type="range" min="-30" max="30" value="0">
+            <div class="row"><label for="chromeShadows">Shadow cut</label><output id="o_chromeShadows">30%</output></div>
+            <input id="chromeShadows" class="slider" type="range" min="0" max="100" value="30">
+            <div class="row"><label for="chromeBlues">Blue/cyan control</label><output id="o_chromeBlues">25%</output></div>
+            <input id="chromeBlues" class="slider" type="range" min="0" max="100" value="25">
+          </div>
+
+          <!-- Astia -->
+          <div id="controls-astia" style="display:none">
+            <div class="row"><label for="astiaExp">Exposure (EV)</label><output id="o_astiaExp">0.0</output></div>
+            <input id="astiaExp" class="slider" type="range" min="-2" max="2" step="0.1" value="0">
+            <div class="row"><label for="astiaStrength">Intensity</label><output id="o_astiaStrength">75%</output></div>
+            <input id="astiaStrength" class="slider" type="range" min="0" max="100" value="75">
+            <div class="row"><label for="astiaSoft">Soft contrast</label><output id="o_astiaSoft">35%</output></div>
+            <input id="astiaSoft" class="slider" type="range" min="0" max="100" value="35">
+            <div class="row"><label for="astiaSat">Saturation</label><output id="o_astiaSat">15%</output></div>
+            <input id="astiaSat" class="slider" type="range" min="-20" max="40" value="15">
+            <div class="row"><label for="astiaBlue">Blue/Yellow accent</label><output id="o_astiaBlue">20%</output></div>
+            <input id="astiaBlue" class="slider" type="range" min="-40" max="40" value="20">
+            <div class="row"><label for="astiaSkin">Skin protect</label><output id="o_astiaSkin">50%</output></div>
+            <input id="astiaSkin" class="slider" type="range" min="0" max="100" value="50">
+          </div>
+
+          <!-- ACROS -->
+          <div id="controls-acros" style="display:none">
+            <div class="row"><label for="acrosExp">Exposure (EV)</label><output id="o_acrosExp">0.0</output></div>
+            <input id="acrosExp" class="slider" type="range" min="-2" max="2" step="0.1" value="0">
+            <div class="row"><label for="acrosStrength">Intensity</label><output id="o_acrosStrength">85%</output></div>
+            <input id="acrosStrength" class="slider" type="range" min="0" max="100" value="85">
+            <div class="row"><label for="acrosContrast">Contrast</label><output id="o_acrosContrast">35%</output></div>
+            <input id="acrosContrast" class="slider" type="range" min="0" max="100" value="35">
+            <div class="row"><label for="acrosRoll">Highlight roll-off</label><output id="o_acrosRoll">40%</output></div>
+            <input id="acrosRoll" class="slider" type="range" min="0" max="100" value="40">
+            <div class="row"><label for="acrosVar">Variant</label></div>
+            <select id="acrosVar">
+              <option value="std">ACROS</option>
+              <option value="r">ACROS+R</option>
+              <option value="ye">ACROS+Ye</option>
+              <option value="g">ACROS+G</option>
+            </select>
+          </div>
+
+          <!-- Velvia -->
+          <div id="controls-velvia" style="display:none">
+            <div class="row"><label for="velviaExp">Exposure (EV)</label><output id="o_velviaExp">0.0</output></div>
+            <input id="velviaExp" class="slider" type="range" min="-2" max="2" step="0.1" value="0">
+            <div class="row"><label for="velviaStrength">Intensity</label><output id="o_velviaStrength">85%</output></div>
+            <input id="velviaStrength" class="slider" type="range" min="0" max="100" value="85">
+            <div class="row"><label for="velviaSat">Saturation boost</label><output id="o_velviaSat">35%</output></div>
+            <input id="velviaSat" class="slider" type="range" min="0" max="100" value="35">
+            <div class="row"><label for="velviaContrast">Contrast boost</label><output id="o_velviaContrast">40%</output></div>
+            <input id="velviaContrast" class="slider" type="range" min="0" max="100" value="40">
+            <div class="row"><label for="velviaChrome">Color Chrome (detail)</label><output id="o_velviaChrome">40%</output></div>
+            <input id="velviaChrome" class="slider" type="range" min="0" max="100" value="40">
+          </div>
+
+          <div class="btnbar" style="margin-top:6px"><button class="btn green" id="renderSim">Render Film Sim</button></div>
+        </div>
+      </details>
+
+      <!-- 3. FX (combined) -->
+      <details class="block" open>
+        <summary>
+          <strong>3) FX</strong>
+          <span id="badge-fx" class="badge off">Not rendered</span>
+          <button id="toggleFx" class="btn toggle" aria-pressed="true" type="button">On/Off</button>
+        </summary>
+        <div class="section">
+          <!-- Grain -->
+          <div class="row"><label for="grainType">Grain type</label></div>
+          <select id="grainType">
+            <option value="none">None</option>
+            <option value="fine">Fine (luma)</option>
+            <option value="medium">Medium</option>
+            <option value="chunky">Chunky</option>
+            <option value="chromatic">Chromatic</option>
+            <option value="tgrain">T-grain (tight)</option>
+          </select>
+          <div class="row"><label for="grainAmt">Grain amount</label><output id="o_grainAmt">10</output></div>
+          <input id="grainAmt" class="slider" type="range" min="0" max="50" value="10">
+
+          <!-- Texture -->
+          <div class="row"><label for="fxTexture">Texture (retro)</label><output id="o_fxTexture">0%</output></div>
+          <input id="fxTexture" class="slider" type="range" min="0" max="100" value="0">
+
+          <!-- Sun -->
+          <div class="row"><label for="fxSun">Sun fade</label><output id="o_fxSun">0%</output></div>
+          <input id="fxSun" class="slider" type="range" min="0" max="100" value="0">
+
+          <!-- Vignette -->
+          <div class="row"><label for="fxVignette">Vignette (white ← 0 → black)</label><output id="o_fxVignette">0</output></div>
+          <input id="fxVignette" class="slider" type="range" min="-100" max="100" value="0">
+
+          <div class="btnbar">
+            <button class="btn" id="fxRandom">Randomize patterns</button>
+            <button class="btn green" id="renderFx">Render FX</button>
+          </div>
+          <p class="subtle">Multiple FX can be active together. Sun uses a randomized soft gradient mask (no hard edges) each time you render.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- RIGHT: Preview -->
+    <section class="panel previewPanel">
+      <div class="toolbar">
+        <div class="status" id="status">Status: no image loaded</div>
+        <div class="minirow">
+          <button class="btn" id="beforeAfterHold" title="Hold to see Before, release for After">Before/After (hold)</button>
+          <label class="subtle">BG:</label>
+          <button class="btn" id="bgToggle">Black</button>
+          <span class="subtle">Zoom:</span>
+          <input id="zoom" type="range" min="25" max="300" value="100" class="slider" style="width:160px">
+          <span id="zoomOut" class="kbd">-</span><span id="zoomReset" class="kbd">100%</span><span id="zoomIn" class="kbd">+</span>
+        </div>
+      </div>
+      <div class="canvasWrap"><canvas id="cv" aria-label="Preview"></canvas></div>
+      <p class="subtle">Export uses the rendered categories at full resolution. “Film Roll” applies the look to multiple files and downloads them without preview.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+/* ===== Utils & noise ===== */
+const clamp=(x,mn=0,mx=1)=>Math.min(mx,Math.max(mn,x));
+const mix=(a,b,t)=>a+(b-a)*t; const lerp=mix;
+const smooth=(e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0)); return t*t*(3-2*t);};
+function rgb2hsv(r,g,b){const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn; let h=0,s=mx===0?0:d/mx,v=mx; if(d!==0){switch(mx){case r:h=((g-b)/d)%6;break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4;} h*=60;if(h<0)h+=360;} return [h,s,v];}
+function hsv2rgb(h,s,v){const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c; let r=0,g=0,b=0; if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x} return [r+m,g+m,b+m];}
+let seed=1337|0; function sr(){ seed^=seed<<13; seed^=seed>>>17; seed^=seed<<5; return ((seed>>>0)/4294967296); }
+function setSeed(s){ seed=s|0; }
+function hash(n){n=((n>>>0)*2654435761)>>>0; n^=n<<13; n^=n>>>17; n^=n<<5; return n>>>0; }
+function noise2(x,y){ const xi=Math.floor(x), yi=Math.floor(y); const xf=x-xi, yf=y-yi; const k=4096;
+  const h00=hash(xi*k+yi), h10=hash((xi+1)*k+yi), h01=hash(xi*k+yi+1), h11=hash((xi+1)*k+yi+1);
+  const v00=(h00&1023)/1023, v10=(h10&1023)/1023, v01=(h01&1023)/1023, v11=(h11&1023)/1023;
+  const sx=xf*xf*(3-2*xf), sy=yf*yf*(3-2*yf); const i1=v00*(1-sx)+v10*sx, i2=v01*(1-sx)+v11*sx; return i1*(1-sy)+i2*sy;
+}
+function fbm(x,y,oct=4,scale=0.018,pers=0.5){ let amp=1, freq=scale, sum=0, norm=0; for(let i=0;i<oct;i++){ sum+=noise2(x*freq,y*freq)*amp; norm+=amp; amp*=pers; freq*=2; } return sum/norm; }
+
+/* Exposure helper (EV) */
+function applyExposure(r,g,b,ev){ if(ev===0) return [r,g,b]; const k=Math.pow(2, ev); return [clamp(r*k,0,1),clamp(g*k,0,1),clamp(b*k,0,1)]; }
+
+/* ===== Film Sims ===== */
+function applyNostalgicNeg(d, p){
+  const a=d.data;
+  for(let i=0;i<a.length;i+=4){
+    let r=a[i]/255,g=a[i+1]/255,b=a[i+2]/255; const or=r,og=g,ob=b;
+    [r,g,b]=applyExposure(r,g,b,p.exposure);
+    const w=p.warmth; r=r*(1+0.06*w)+0.010*w; g=g*(1+0.02*w)+0.004*w; b=b*(1-0.05*w);
+    const c=p.contrast; const lift=-0.018*c, toe=1+0.55*c, knee=1-0.05*c; r=clamp(Math.pow(clamp(r+lift),toe)*knee); g=clamp(Math.pow(clamp(g+lift),toe)*knee); b=clamp(Math.pow(clamp(b+lift),toe)*knee);
+    const lum=0.2126*r+0.7152*g+0.0722*b; const ah=smooth(0.58,1.0,lum)*p.amber; const A=[1.0,0.76,0.45];
+    r=lerp(r, clamp(r*(1-0.12*ah)+A[0]*0.12*ah), 0.85*ah);
+    g=lerp(g, clamp(g*(1-0.18*ah)+A[1]*0.18*ah), 0.85*ah);
+    b=lerp(b, clamp(b*(1-0.28*ah)+A[2]*0.28*ah), 0.85*ah);
+    const sh=(1-smooth(0.0,0.62,lum))*p.depth; const sg=1+0.65*sh; r=clamp(Math.pow(r,sg)+0.012*sh); g=clamp(Math.pow(g,sg)+0.007*sh); b=clamp(Math.pow(b,sg));
+    let [h,s,v]=rgb2hsv(r,g,b); const skin=(h>=10&&h<=50); const trim=p.satTrim; const tr=(trim<0?-trim:0)*(skin?0.5:1); s=clamp(s*(1-0.62*tr)); if(trim>0) s=clamp(s*(1+0.5*trim)); if(h>185&&h<250){ h=lerp(h,195,0.18); s*=0.86; }
+    [r,g,b]=hsv2rgb(h,s,v); r=lerp(or,r,p.strength); g=lerp(og,g,p.strength); b=lerp(ob,b,p.strength);
+    a[i]=Math.round(r*255); a[i+1]=Math.round(g*255); a[i+2]=Math.round(b*255);
+  } return d;
+}
+function applyClassicChrome(d, p){
+  const a=d.data;
+  for(let i=0;i<a.length;i+=4){
+    let r=a[i]/255,g=a[i+1]/255,b=a[i+2]/255; const or=r,og=g,ob=b;
+    [r,g,b]=applyExposure(r,g,b,p.exposure);
+    const wb=p.wb/100; r=r*(1+0.02*wb); b=b*(1-0.02*wb);
+    const c=p.contrast; const lift=-0.012*c, mid=1+0.65*c, hi=1-0.03*c; r=clamp(Math.pow(clamp(r+lift),mid)*hi); g=clamp(Math.pow(clamp(g+lift),mid)*hi); b=clamp(Math.pow(clamp(b+lift),mid)*hi);
+    let [h,s,v]=rgb2hsv(r,g,b); const protect=(h>10&&h<55)?0.6:1.0; s=clamp(s*(1 + (p.sat/100)*protect)); if(h>195&&h<255){ h=lerp(h,205,0.28); s*=0.82; }
+    const lum=0.2126*r+0.7152*g+0.0722*b; const cut=(p.shadows/100) * (1-smooth(0.18,0.65,lum)); r=clamp(r - 0.14*cut); g=clamp(g - 0.14*cut); b=clamp(b - 0.14*cut);
+    [r,g,b]=hsv2rgb(h,s,v); r=lerp(or,r,p.strength); g=lerp(og,g,p.strength); b=lerp(ob,b,p.strength);
+    a[i]=Math.round(r*255); a[i+1]=Math.round(g*255); a[i+2]=Math.round(b*255);
+  } return d;
+}
+function applyAstia(d, p){
+  const a=d.data;
+  for(let i=0;i<a.length;i+=4){
+    let r=a[i]/255,g=a[i+1]/255,b=a[i+2]/255; const or=r,og=g,ob=b;
+    [r,g,b]=applyExposure(r,g,b,p.exposure);
+    const soft=p.soft; const k1=1-0.25*soft, k2=1+0.35*soft; r=Math.pow(clamp(r*k2), k1); g=Math.pow(clamp(g*k2), k1); b=Math.pow(clamp(b*k2), k1);
+    let [h,s,v]=rgb2hsv(r,g,b); s=clamp(s*(1 + p.sat)); const blueBias=p.blue; if(blueBias!==0){ if(h>180&&h<260){ s*=1+blueBias*0.25; v*=1+blueBias*0.08; } }
+    if(h>10&&h<55){ s*=1 - (p.skin*0.6); }
+    [r,g,b]=hsv2rgb(h,s,v); r=lerp(or,r,p.strength); g=lerp(og,g,p.strength); b=lerp(ob,b,p.strength);
+    a[i]=Math.round(r*255); a[i+1]=Math.round(g*255); a[i+2]=Math.round(b*255);
+  } return d;
+}
+function applyAcros(d, p){
+  const a=d.data;
+  for(let i=0;i<a.length;i+=4){
+    let r=a[i]/255,g=a[i+1]/255,b=a[i+2]/255;
+    [r,g,b]=applyExposure(r,g,b,p.exposure);
+    // luminance
+    let L=0.299*r+0.587*g+0.114*b;
+    if(p.var==='r'){ L = 0.5*(0.6*r+0.3*g+0.1*b) + 0.5*L; }
+    else if(p.var==='ye'){ L = 0.5*(0.45*r+0.45*g+0.1*b) + 0.5*L; }
+    else if(p.var==='g'){ L = 0.5*(0.2*r+0.6*g+0.2*b) + 0.5*L; }
+    const c=p.contrast; const roll=p.roll;
+    let y=L; y = Math.pow(clamp(y + (-0.04*c)), 1+0.9*c);
+    if(y>0.75){ const t=(y-0.75)/0.25; y = lerp(y, 0.75 + t*(0.25*(1-0.6*roll)), roll); }
+    const n=(sr()*2-1)*0.003; y = clamp(y + n, 0, 1);
+    const bw=lerp(L,y,p.strength); const val=Math.round(bw*255);
+    a[i]=a[i+1]=a[i+2]=val;
+  } return d;
+}
+/* Velvia: high saturation/contrast + Color Chrome detail retention */
+function applyVelvia(d, p){
+  const a=d.data;
+  for(let i=0;i<a.length;i+=4){
+    let r=a[i]/255,g=a[i+1]/255,b=a[i+2]/255; const or=r,og=g,ob=b;
+    [r,g,b]=applyExposure(r,g,b,p.exposure);
+    // contrast boost
+    const c=p.contrast; const lift=-0.02*c, powC=1+1.2*c; r=clamp(Math.pow(clamp(r+lift), powC)); g=clamp(Math.pow(clamp(g+lift), powC)); b=clamp(Math.pow(clamp(b+lift), powC));
+    // saturation boost with Color Chrome protection
+    let [h,s,v]=rgb2hsv(r,g,b);
+    const s0=s; s = clamp(s*(1 + 0.9*p.sat));
+    const strong = clamp((s0-0.6)/0.4, 0, 1); // strong chroma areas
+    const chrome = p.chrome; // reduce oversat & preserve detail in strong reds/yellows
+    if((h>10&&h<80) || (h>330||h<10)){ // red/yellow regions
+      const reduce = strong*chrome*0.5;
+      s = clamp( lerp(s, s0, reduce) );
+      v = clamp( v*(1 - 0.15*reduce) + 0.15*reduce*0.9*v );
+    }
+    [r,g,b]=hsv2rgb(h,s,v);
+    r=lerp(or,r,p.strength); g=lerp(og,g,p.strength); b=lerp(ob,b,p.strength);
+    a[i]=Math.round(r*255); a[i+1]=Math.round(g*255); a[i+2]=Math.round(b*255);
+  }
+  return d;
+}
+
+/* ===== Grain ===== */
+function addGrain(d, type, amt, w, h){ if(type==='none'||amt<=0) return d; const a=d.data; const gAmt=amt/2550;
+  for(let i=0;i<a.length;i+=4){ const l=0.2126*a[i]+0.7152*a[i+1]+0.0722*a[i+2]; let n=(sr()*2-1), n2=(sr()*2-1); let R=a[i], G=a[i+1], B=a[i+2];
+    switch(type){
+      case 'fine':{ const k=gAmt*(0.75+0.25*(1-l/255)); R+=n*255*k; G+=n*255*k*0.98; B+=n*255*k*0.96; break; }
+      case 'medium':{ const k=gAmt*1.6; R+=n*255*k; G+=n*255*k; B+=n*255*k; break; }
+      case 'chunky':{ const cell=8; const idx=(i>>2); const x=idx%w,y=(idx/w)|0; const key=((x/cell)|0)+37*((y/cell)|0); const old=seed; seed=key; const m=(sr()*2-1); seed=old; const k=gAmt*3.2; R+=m*255*k; G+=m*255*k; B+=m*255*k; break; }
+      case 'chromatic':{ const k=gAmt*1.8; R+=n*255*k; G+=n2*255*(k*0.9); B+=(n-n2)*255*(k*0.8); break; }
+      case 'tgrain':{ const idx2=(i>>2); const x2=idx2%w,y2=(idx2/w)|0; const k2=gAmt*1.1; const m2=( ((x2^y2)&1)?(sr()*2-1)*0.6: (sr()*2-1)*0.3 ); R+=m2*255*k2; G+=m2*255*k2; B+=m2*255*k2; break; }
+    }
+    a[i]=clamp(R,0,255); a[i+1]=clamp(G,0,255); a[i+2]=clamp(B,0,255);
+  }
+  return d;
+}
+
+/* ===== Diffusion Filters ===== */
+function applyLensFilter(canvas, type, strength){
+  if(type==='none'||strength<=0) return canvas;
+  const w=canvas.width,h=canvas.height; const out=document.createElement('canvas'); out.width=w; out.height=h; const o=out.getContext('2d'); o.drawImage(canvas,0,0);
+  const blur=document.createElement('canvas'); blur.width=w; blur.height=h; const bc=blur.getContext('2d');
+  const px=Math.max(1, Math.round(2+strength*12)); bc.filter=`blur(${px}px)`; bc.drawImage(canvas,0,0);
+  o.globalCompositeOperation='screen'; o.globalAlpha=0.22+0.5*strength; o.drawImage(blur,0,0);
+  o.globalAlpha=1; o.globalCompositeOperation='source-over';
+  if(type==='blackmist'){ const id=o.getImageData(0,0,w,h); const a=id.data; const c=0.05*strength; for(let i=0;i<a.length;i+=4){ a[i]=a[i]*(1-c)+128*c; a[i+1]=a[i+1]*(1-c)+128*c; a[i+2]=a[i+2]*(1-c)+128*c; } o.putImageData(id,0,0); }
+  return out;
+}
+
+/* ===== FX: Texture, Sun (soft mask), Vignette ===== */
+function applyTexture(canvas, amt, seedVal){
+  if(amt<=0) return canvas;
+  const w=canvas.width,h=canvas.height; const out=document.createElement('canvas'); out.width=w; out.height=h; const o=out.getContext('2d'); o.drawImage(canvas,0,0);
+  const old=seed; if(seedVal!=null) setSeed(seedVal);
+  const pick=Math.floor(sr()*4);
+  if(pick===0){
+    // Paper fiber
+    const id=o.getImageData(0,0,w,h); const a=id.data;
+    for(let i=0;i<a.length;i+=4){
+      const x=(i/4)%w, y=((i/4)/w)|0; const n=fbm(x,y,5,0.015,0.55);
+      a[i]=clamp(a[i]* (1+0.05*amt) + 8*amt*n, 0,255);
+      a[i+1]=clamp(a[i+1]* (1+0.04*amt) + 6*amt*n, 0,255);
+      a[i+2]=clamp(a[i+2]* (1+0.03*amt) + 2*amt*n, 0,255);
+    }
+    o.putImageData(id,0,0);
+  } else if(pick===1){
+    // Halftone overlay
+    const ht=document.createElement('canvas'); ht.width=w; ht.height=h; const hc=ht.getContext('2d');
+    const step=Math.max(3, Math.round(6 - 4*amt));
+    for(let y=0;y<h;y+=step){
+      for(let x=0;x<w;x+=step){
+        const n=fbm(x,y,3,0.05,0.5); const r= (step*0.35)*(0.6+0.8*n);
+        hc.beginPath(); hc.arc(x+step/2,y+step/2, r,0,Math.PI*2);
+        hc.fillStyle=`rgba(0,0,0,${0.04+0.1*amt*(0.5+0.5*n)})`; hc.fill();
+      }
+    }
+    o.globalCompositeOperation='multiply'; o.drawImage(ht,0,0); o.globalCompositeOperation='source-over';
+  } else if(pick===2){
+    // Light leaks
+    const leaks=document.createElement('canvas'); leaks.width=w; leaks.height=h; const lc=leaks.getContext('2d');
+    const blobs=2+Math.floor(4*amt);
+    for(let i=0;i<blobs;i++){
+      const cx=sr()*w, cy=sr()*h, r=(Math.min(w,h)*(0.25+0.35*sr()));
+      const g=lc.createRadialGradient(cx,cy,0,cx,cy,r);
+      g.addColorStop(0, `rgba(${200+sr()*55}, ${60+sr()*40}, ${0}, ${0.05+0.18*amt})`);
+      g.addColorStop(1, `rgba(0,0,0,0)`);
+      lc.fillStyle=g; lc.beginPath(); lc.arc(cx,cy,r,0,Math.PI*2); lc.fill();
+    }
+    o.globalCompositeOperation='screen'; o.drawImage(leaks,0,0); o.globalCompositeOperation='source-over';
+  } else {
+    // Print cast / tint & exposure wobble
+    const id=o.getImageData(0,0,w,h); const a=id.data;
+    for(let i=0;i<a.length;i+=4){
+      const x=(i/4)%w, y=((i/4)/w)|0; const n=fbm(x,y,4,0.02,0.6);
+      a[i]=clamp(a[i]*(1+0.02*amt)+ 10*amt*n, 0,255);
+      a[i+1]=clamp(a[i+1]*(1+0.01*amt)+ 6*amt*(0.5-n), 0,255);
+      a[i+2]=clamp(a[i+2]*(1-0.01*amt), 0,255);
+    }
+    o.putImageData(id,0,0);
+  }
+  setSeed(old);
+  return out;
+}
+
+/* Build a soft gradient mask (no sharp edges) */
+function buildSoftMask(w,h,seedVal){
+  const cn=document.createElement('canvas'); cn.width=w; cn.height=h; const c=cn.getContext('2d');
+  const old=seed; if(seedVal!=null) setSeed(seedVal);
+  // Multi-lobe radial gradients blended + fbm to avoid hard edges
+  for(let i=0;i<5;i++){
+    const cx=sr()*w, cy=sr()*h, r=(Math.min(w,h)*(0.25+0.45*sr()));
+    const g=c.createRadialGradient(cx,cy,0,cx,cy,r);
+    const a0=0.08+0.12*sr();
+    g.addColorStop(0, `rgba(255,255,255,${a0})`);
+    g.addColorStop(1, `rgba(255,255,255,0)`);
+    c.fillStyle=g; c.beginPath(); c.arc(cx,cy,r,0,Math.PI*2); c.fill();
+  }
+  // Subtle fbm modulation
+  const id=c.getImageData(0,0,w,h); const a=id.data;
+  for(let i=0;i<a.length;i+=4){
+    const x=(i/4)%w, y=((i/4)/w)|0;
+    const n=fbm(x,y,5,0.01,0.5); // 0..1
+    const v=a[i]/255; // gradient sum
+    const m = clamp( smooth(0.05,0.95, v*0.9 + 0.2*n) ); // soften edges
+    const val = Math.round(m*255);
+    a[i]=a[i+1]=a[i+2]=val;
+  }
+  c.putImageData(id,0,0);
+  setSeed(old);
+  return cn;
+}
+
+function applySunFade(canvas, amt, seedVal){
+  if(amt<=0) return canvas;
+  const w=canvas.width,h=canvas.height; const out=document.createElement('canvas'); out.width=w; out.height=h; const o=out.getContext('2d'); o.drawImage(canvas,0,0);
+  const old=seed; if(seedVal!=null) setSeed(seedVal);
+
+  // Soft mask (no sharp edges)
+  const mask=buildSoftMask(w,h,(seedVal^0x9e3779)|0);
+  const mc=mask.getContext('2d'); const mid=mc.getImageData(0,0,w,h); const mdata=mid.data;
+
+  // 1) Highlight bloom & lift — modulated by mask
+  const blur=document.createElement('canvas'); blur.width=w; blur.height=h; const bc=blur.getContext('2d');
+  const px=Math.max(2, Math.round(2+12*amt));
+  bc.filter=`blur(${px}px)`; bc.drawImage(out,0,0);
+  const blId=bc.getImageData(0,0,w,h); const bld=blId.data;
+  const id=o.getImageData(0,0,w,h); const a=id.data;
+  for(let i=0;i<a.length;i+=4){
+    const m=mdata[i]/255; if(m<=0.001) continue;
+    const R=a[i], G=a[i+1], B=a[i+2];
+    const RR=bld[i], GG=bld[i+1], BB=bld[i+2];
+    const k=(0.10+0.25*amt)*m;
+    a[i]=clamp(R + (255 - (255-R)*(255-R)/255 - R)*k, 0,255);
+    a[i+1]=clamp(G + (255 - (255-G)*(255-G)/255 - G)*k, 0,255);
+    a[i+2]=clamp(B + (255 - (255-B)*(255-B)/255 - B)*k, 0,255);
+  }
+  o.putImageData(id,0,0);
+
+  // 2) Shadow tint map — modulated by (mask)
+  let tintChoice=sr();
+  const tintType = tintChoice<0.55 ? 'warm' : (tintChoice<0.9 ? 'green' : 'red');
+  const id2=o.getImageData(0,0,w,h); const b=id2.data;
+  for(let i=0;i<b.length;i+=4){
+    const m=mdata[i]/255; if(m<=0.001) continue;
+    const R=b[i], G=b[i+1], B=b[i+2];
+    const lum=0.2126*R+0.7152*G+0.0722*B;
+    const shadow=1-smooth(120,220,lum);
+    let tr=0, tg=0, tb=0;
+    if(tintType==='warm'){ tr=18; tg=12; tb=0; }
+    else if(tintType==='green'){ tr=4; tg=18; tb=0; }
+    else { tr=18; tg=4; tb=8; }
+    const k = shadow*(0.08+0.22*amt)*m;
+    b[i]=clamp(R + tr*k, 0,255);
+    b[i+1]=clamp(G + tg*k, 0,255);
+    b[i+2]=clamp(B + tb*k, 0,255);
+  }
+  o.putImageData(id2,0,0);
+
+  // 3) Color bleed near highlights — modulated by mask
+  const id3=o.getImageData(0,0,w,h); const c3=id3.data;
+  for(let i=0;i<c3.length;i+=4){
+    const m=mdata[i]/255; if(m<=0.001) continue;
+    const R=c3[i], G=c3[i+1], B=c3[i+2];
+    const mx=Math.max(R,G,B), mn=Math.min(R,G,B); const sat = mx? (mx-mn)/mx : 0;
+    const lum=0.2126*R+0.7152*G+0.0722*B;
+    const nearHL = smooth(160,255,lum);
+    const bleed= sat*nearHL*(0.06+0.22*amt)*m;
+    const r2 = clamp(R + (G-R)*0.15*bleed + (B-R)*0.07*bleed, 0,255);
+    const g2 = clamp(G + (R-G)*0.10*bleed + (B-G)*0.05*bleed, 0,255);
+    const b2 = clamp(B + (R-B)*0.08*bleed + (G-B)*0.05*bleed, 0,255);
+    c3[i]=r2; c3[i+1]=g2; c3[i+2]=b2;
+  }
+  o.putImageData(id3,0,0);
+
+  setSeed(old);
+  return out;
+}
+
+function applyVignette(canvas, v){
+  if(v===0) return canvas;
+  const w=canvas.width,h=canvas.height; const out=document.createElement('canvas'); out.width=w; out.height=h; const o=out.getContext('2d'); o.drawImage(canvas,0,0);
+  const id=o.getImageData(0,0,w,h); const a=id.data;
+  const sign = v>0 ? 1 : -1; const amt = Math.abs(v)/100;
+  for(let i=0;i<a.length;i+=4){
+    const x=(i/4)%w, y=((i/4)/w)|0; const nx=(x/w-0.5), ny=(y/h-0.5); const r=Math.sqrt(nx*nx+ny*ny);
+    const mask = clamp((r-0.2)/(0.6),0,1); // vignette falloff
+    if(sign>0){
+      const t=mask*(0.9*amt);
+      a[i]*=(1-t); a[i+1]*=(1-t); a[i+2]*=(1-t);
+    }else{
+      const t=mask*(0.9*amt);
+      a[i]=clamp(a[i] + (255-a[i])*t, 0,255);
+      a[i+1]=clamp(a[i+1] + (255-a[i+1])*t, 0,255);
+      a[i+2]=clamp(a[i+2] + (255-a[i+2])*t, 0,255);
+    }
+  }
+  o.putImageData(id,0,0);
+  return out;
+}
+
+/* ===== Preview / zoom-pan & BG toggle ===== */
+const cv=document.getElementById('cv'); const ctx=cv.getContext('2d',{willReadFrequently:true});
+const statusEl=document.getElementById('status');
+const zoomSlider=document.getElementById('zoom'); const zOut=document.getElementById('zoomOut'); const zIn=document.getElementById('zoomIn'); const zReset=document.getElementById('zoomReset');
+let srcBitmap=null, srcImg=null, nameBase='image';
+let view={ scale:1, offsetX:0, offsetY:0, dragging:false, lastX:0, lastY:0 };
+
+let bgMode=0; // 0=black, 1=white, 2=transparent
+const bgBtn=document.getElementById('bgToggle');
+function updateBG(){
+  if(bgMode===0){ // black
+    cv.style.background='#000';
+    bgBtn.textContent='Black';
+  }else if(bgMode===1){ // white
+    cv.style.background='#fff';
+    bgBtn.textContent='White';
+  }else{ // transparent
+    cv.style.background='transparent';
+    bgBtn.textContent='Transparent';
+  }
+}
+bgBtn.addEventListener('click', ()=>{ bgMode=(bgMode+1)%3; updateBG(); });
+
+function setStatus(m){ statusEl.textContent='Status: '+m; }
+function currentSource(){ return srcBitmap||srcImg; }
+function dims(){ const s=currentSource(); if(!s) return {w:0,h:0}; return ('width' in s)?{w:s.width,h:s.height}:{w:s.naturalWidth,h:s.naturalHeight}; }
+function fitPreviewSize(){ const parentW=cv.parentElement.clientWidth-16; const parentH=cv.parentElement.clientHeight-16; const w=Math.max(320, Math.min(1400, Math.floor(parentW))); const h=Math.max(260, Math.min(900, Math.floor(parentH))); cv.width=w; cv.height=h; }
+window.addEventListener('resize', ()=>{ fitPreviewSize(); queue(); });
+
+function setZoom(v){ zoomSlider.value=Math.round(v*100); view.scale=v; queue(); }
+zoomSlider.addEventListener('input', ()=> setZoom(+zoomSlider.value/100));
+zOut.addEventListener('click', ()=> setZoom(clamp(view.scale-0.1,0.25,3)));
+zIn.addEventListener('click', ()=> setZoom(clamp(view.scale+0.1,0.25,3)));
+zReset.addEventListener('click', ()=>{ view.offsetX=view.offsetY=0; setZoom(1); });
+cv.addEventListener('wheel', (e)=>{ e.preventDefault(); const delta = e.deltaY<0 ? 1.1 : 0.9; setZoom(clamp(view.scale*delta,0.25,3)); });
+cv.addEventListener('mousedown', e=>{ view.dragging=true; view.lastX=e.clientX; view.lastY=e.clientY; });
+window.addEventListener('mouseup', ()=> view.dragging=false);
+window.addEventListener('mousemove', e=>{ if(!view.dragging) return; view.offsetX += (e.clientX-view.lastX)/view.scale; view.offsetY += (e.clientY-view.lastY)/view.scale; view.lastX=e.clientX; view.lastY=e.clientY; queue(); });
+
+/* Before/After (hold) */
+const beforeBtn=document.getElementById('beforeAfterHold');
+let showBefore=false;
+beforeBtn.addEventListener('mousedown', ()=>{ showBefore=true; queue(); });
+beforeBtn.addEventListener('touchstart', ()=>{ showBefore=true; queue(); }, {passive:true});
+['mouseup','mouseleave','touchend','touchcancel'].forEach(ev=> beforeBtn.addEventListener(ev, ()=>{ showBefore=false; queue(); }));
+
+/* ===== UI state ===== */
+const simSel=document.getElementById('sim');
+const controlsN=document.getElementById('controls-nostalgic');
+const controlsC=document.getElementById('controls-chrome');
+const controlsA=document.getElementById('controls-astia');
+const controlsX=document.getElementById('controls-acros');
+const controlsV=document.getElementById('controls-velvia');
+
+const nostExp=document.getElementById('nostExp'), o_nostExp=document.getElementById('o_nostExp');
+const chromeExp=document.getElementById('chromeExp'), o_chromeExp=document.getElementById('o_chromeExp');
+const astiaExp=document.getElementById('astiaExp'), o_astiaExp=document.getElementById('o_astiaExp');
+const acrosExp=document.getElementById('acrosExp'), o_acrosExp=document.getElementById('o_acrosExp');
+const velviaExp=document.getElementById('velviaExp'), o_velviaExp=document.getElementById('o_velviaExp');
+
+const strength=document.getElementById('strength'), o_strength=document.getElementById('o_strength');
+const warmth=document.getElementById('warmth'), o_warmth=document.getElementById('o_warmth');
+const amber=document.getElementById('amber'), o_amber=document.getElementById('o_amber');
+const depth=document.getElementById('depth'), o_depth=document.getElementById('o_depth');
+const contrast=document.getElementById('contrast'), o_contrast=document.getElementById('o_contrast');
+const sat=document.getElementById('sat'), o_sat=document.getElementById('o_sat');
+
+const chromeStrength=document.getElementById('chromeStrength'), o_chromeStrength=document.getElementById('o_chromeStrength');
+const chromeContrast=document.getElementById('chromeContrast'), o_chromeContrast=document.getElementById('o_chromeContrast');
+const chromeSat=document.getElementById('chromeSat'), o_chromeSat=document.getElementById('o_chromeSat');
+const chromeWB=document.getElementById('chromeWB'), o_chromeWB=document.getElementById('o_chromeWB');
+const chromeShadows=document.getElementById('chromeShadows'), o_chromeShadows=document.getElementById('o_chromeShadows');
+const chromeBlues=document.getElementById('chromeBlues'), o_chromeBlues=document.getElementById('o_chromeBlues');
+
+const astiaStrength=document.getElementById('astiaStrength'), o_astiaStrength=document.getElementById('o_astiaStrength');
+const astiaSoft=document.getElementById('astiaSoft'), o_astiaSoft=document.getElementById('o_astiaSoft');
+const astiaSat=document.getElementById('astiaSat'), o_astiaSat=document.getElementById('o_astiaSat');
+const astiaBlue=document.getElementById('astiaBlue'), o_astiaBlue=document.getElementById('o_astiaBlue');
+const astiaSkin=document.getElementById('astiaSkin'), o_astiaSkin=document.getElementById('o_astiaSkin');
+
+const acrosStrength=document.getElementById('acrosStrength'), o_acrosStrength=document.getElementById('o_acrosStrength');
+const acrosContrast=document.getElementById('acrosContrast'), o_acrosContrast=document.getElementById('o_acrosContrast');
+const acrosRoll=document.getElementById('acrosRoll'), o_acrosRoll=document.getElementById('o_acrosRoll');
+const acrosVar=document.getElementById('acrosVar');
+
+const velviaStrength=document.getElementById('velviaStrength'), o_velviaStrength=document.getElementById('o_velviaStrength');
+const velviaSat=document.getElementById('velviaSat'), o_velviaSat=document.getElementById('o_velviaSat');
+const velviaContrast=document.getElementById('velviaContrast'), o_velviaContrast=document.getElementById('o_velviaContrast');
+const velviaChrome=document.getElementById('velviaChrome'), o_velviaChrome=document.getElementById('o_velviaChrome');
+
+const filterType=document.getElementById('filterType'); const filterStrength=document.getElementById('filterStrength'); const o_filterStrength=document.getElementById('o_filterStrength');
+
+const grainType=document.getElementById('grainType'); const grainAmt=document.getElementById('grainAmt'); const o_grainAmt=document.getElementById('o_grainAmt');
+const fxTexture=document.getElementById('fxTexture'), o_fxTexture=document.getElementById('o_fxTexture');
+const fxSun=document.getElementById('fxSun'), o_fxSun=document.getElementById('o_fxSun');
+const fxVignette=document.getElementById('fxVignette'), o_fxVignette=document.getElementById('o_fxVignette');
+
+const renderFilterBtn=document.getElementById('renderFilter');
+const renderSimBtn=document.getElementById('renderSim');
+const renderFxBtn=document.getElementById('renderFx');
+const fxRandom=document.getElementById('fxRandom');
+
+const badgeFilter=document.getElementById('badge-filter');
+const badgeSim=document.getElementById('badge-sim');
+const badgeFx=document.getElementById('badge-fx');
+
+const toggleFilter=document.getElementById('toggleFilter');
+const toggleSim=document.getElementById('toggleSim');
+const toggleFx=document.getElementById('toggleFx');
+
+function syncOut(){
+  o_nostExp.textContent=+nostExp.value; o_chromeExp.textContent=+chromeExp.value; o_astiaExp.textContent=+astiaExp.value; o_acrosExp.textContent=+acrosExp.value; o_velviaExp.textContent=+velviaExp.value;
+  o_strength.textContent=Math.round(strength.value)+'%'; o_warmth.textContent=Math.round(warmth.value)+'%'; o_amber.textContent=Math.round(amber.value)+'%'; o_depth.textContent=Math.round(depth.value)+'%'; o_contrast.textContent=Math.round(contrast.value)+'%'; const sv=parseInt(sat.value,10); o_sat.textContent=(sv>=0?'+':'')+sv+'%';
+  o_chromeStrength.textContent=Math.round(chromeStrength.value)+'%'; o_chromeContrast.textContent=Math.round(chromeContrast.value)+'%'; o_chromeSat.textContent=chromeSat.value+'%'; o_chromeWB.textContent=chromeWB.value+'%'; o_chromeShadows.textContent=Math.round(chromeShadows.value)+'%'; o_chromeBlues.textContent=Math.round(chromeBlues.value)+'%';
+  o_astiaStrength.textContent=Math.round(astiaStrength.value)+'%'; o_astiaSoft.textContent=Math.round(astiaSoft.value)+'%'; o_astiaSat.textContent=astiaSat.value+'%'; o_astiaBlue.textContent=astiaBlue.value+'%'; o_astiaSkin.textContent=Math.round(astiaSkin.value)+'%';
+  o_acrosStrength.textContent=Math.round(acrosStrength.value)+'%'; o_acrosContrast.textContent=Math.round(acrosContrast.value)+'%'; o_acrosRoll.textContent=Math.round(acrosRoll.value)+'%';
+  o_velviaStrength.textContent=Math.round(velviaStrength.value)+'%'; o_velviaSat.textContent=Math.round(velviaSat.value)+'%'; o_velviaContrast.textContent=Math.round(velviaContrast.value)+'%'; o_velviaChrome.textContent=Math.round(velviaChrome.value)+'%';
+  o_filterStrength.textContent=Math.round(filterStrength.value)+'%';
+  o_grainAmt.textContent=grainAmt.value; o_fxTexture.textContent=fxTexture.value+'%'; o_fxSun.textContent=fxSun.value+'%'; o_fxVignette.textContent=fxVignette.value;
+}
+syncOut();
+[nostExp,chromeExp,astiaExp,acrosExp,velviaExp,strength,warmth,amber,depth,contrast,sat,chromeStrength,chromeContrast,chromeSat,chromeWB,chromeShadows,chromeBlues,astiaStrength,astiaSoft,astiaSat,astiaBlue,astiaSkin,acrosStrength,acrosContrast,acrosRoll,acrosVar,velviaStrength,velviaSat,velviaContrast,velviaChrome,filterType,filterStrength,grainType,grainAmt,fxTexture,fxSun,fxVignette].forEach(el=> el.addEventListener('input', syncOut));
+
+simSel.addEventListener('change', ()=>{
+  const v=simSel.value;
+  controlsN.style.display=(v==='nostalgic')?'block':'none';
+  controlsC.style.display=(v==='chrome')?'block':'none';
+  controlsA.style.display=(v==='astia')?'block':'none';
+  controlsX.style.display=(v==='acros')?'block':'none';
+  controlsV.style.display=(v==='velvia')?'block':'none';
+});
+
+/* Render states (frozen) */
+const R={ filter:null, sim:null, fx:null, active:{filter:true, sim:true, fx:true}, seeds:{ filter:0, sim:0, grain:0, tex:0, sun:0 } };
+function setBadge(el,on){ el.classList.toggle('ok',on); el.classList.toggle('off',!on); el.textContent= on? 'Rendered' : 'Not rendered'; }
+
+/* Downscale base for preview */
+function getPreviewBase(){
+  const s=currentSource(); if(!s) return null; const {w,h}=dims(); const maxW=cv.width, maxH=cv.height; const scale=Math.min(maxW/w, maxH/h, 1);
+  const pw=Math.max(1,Math.floor(w*scale)), ph=Math.max(1,Math.floor(h*scale));
+  const off=document.createElement('canvas'); off.width=pw; off.height=ph; const ox=off.getContext('2d',{willReadFrequently:true});
+  ox.imageSmoothingEnabled=true; ox.imageSmoothingQuality='high'; ox.drawImage(s,0,0,pw,ph); return off;
+}
+
+/* Preview render */
+function renderPreview(){
+  const base=getPreviewBase(); if(!base){ setStatus('no image'); ctx.clearRect(0,0,cv.width,cv.height); return; }
+  let work=base;
+
+  if(showBefore===false){
+    if(R.filter && R.active.filter){ work = applyLensFilter(work, R.filter.type, R.filter.strength); }
+    if(R.sim && R.active.sim){
+      const id=work.getContext('2d').getImageData(0,0,work.width,work.height);
+      switch(R.sim.kind){
+        case 'nostalgic': applyNostalgicNeg(id, R.sim.params); break;
+        case 'chrome': applyClassicChrome(id, R.sim.params); break;
+        case 'astia': applyAstia(id, R.sim.params); break;
+        case 'acros': applyAcros(id, R.sim.params); break;
+        case 'velvia': applyVelvia(id, R.sim.params); break;
+      }
+      work.getContext('2d').putImageData(id,0,0);
+    }
+    if(R.fx && R.active.fx){
+      if(R.fx.grain && R.fx.grain.type!=='none' && R.fx.grain.amt>0){
+        const id=work.getContext('2d').getImageData(0,0,work.width,work.height);
+        const old=seed; seed=R.seeds.grain; addGrain(id, R.fx.grain.type, R.fx.grain.amt, work.width, work.height); seed=old;
+        work.getContext('2d').putImageData(id,0,0);
+      }
+      if(R.fx.texture>0){ work = applyTexture(work, R.fx.texture, R.seeds.tex); }
+      if(R.fx.sun>0){ work = applySunFade(work, R.fx.sun, R.seeds.sun); }
+      if(R.fx.vignette!==0){ work = applyVignette(work, R.fx.vignette); }
+    }
+  }
+
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const tw=work.width*view.scale, th=work.height*view.scale; const cx=cv.width/2, cy=cv.height/2;
+  const dx=cx - tw/2 + view.offsetX*view.scale; const dy=cy - th/2 + view.offsetY*view.scale;
+  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high'; ctx.drawImage(work, dx, dy, tw, th);
+  const d=dims(); setStatus(`${d.w}×${d.h} • preview ${work.width}×${work.height}${showBefore?' • BEFORE':''}`);
+}
+let raf=0; function queue(){ cancelAnimationFrame(raf); raf=requestAnimationFrame(renderPreview); }
+
+/* Render buttons */
+document.getElementById('renderFilter').addEventListener('click', ()=>{ R.filter={ type: filterType.value, strength:+filterStrength.value/100 }; R.seeds.filter=Date.now()|0; setBadge(badgeFilter,true); queue(); });
+
+document.getElementById('renderSim').addEventListener('click', ()=>{
+  const v=simSel.value;
+  if(v==='nostalgic'){ R.sim={ kind:'nostalgic', params:{ exposure:+nostExp.value, strength:+strength.value/100, warmth:+warmth.value/100, amber:+amber.value/100, depth:+depth.value/100, contrast:+contrast.value/100, satTrim:+sat.value/100 } }; }
+  else if(v==='chrome'){ R.sim={ kind:'chrome', params:{ exposure:+chromeExp.value, strength:+chromeStrength.value/100, contrast:+chromeContrast.value/100, sat:+chromeSat.value, wb:+chromeWB.value, shadows:+chromeShadows.value, blues:+chromeBlues.value } }; }
+  else if(v==='astia'){ R.sim={ kind:'astia', params:{ exposure:+astiaExp.value, strength:+astiaStrength.value/100, soft:+astiaSoft.value/100, sat:+astiaSat.value/100, blue:+astiaBlue.value/100, skin:+astiaSkin.value/100 } }; }
+  else if(v==='acros'){ R.sim={ kind:'acros', params:{ exposure:+acrosExp.value, strength:+acrosStrength.value/100, contrast:+acrosContrast.value/100, roll:+acrosRoll.value/100, var:acrosVar.value } }; }
+  else { R.sim={ kind:'velvia', params:{ exposure:+velviaExp.value, strength:+velviaStrength.value/100, sat:+velviaSat.value/100, contrast:+velviaContrast.value/100, chrome:+velviaChrome.value/100 } }; }
+  R.seeds.sim=Date.now()|0; setBadge(badgeSim,true); queue();
+});
+
+document.getElementById('renderFx').addEventListener('click', ()=>{
+  R.fx={
+    grain:{ type: grainType.value, amt:+grainAmt.value },
+    texture:+fxTexture.value/100,
+    sun:+fxSun.value/100,
+    vignette:+fxVignette.value
+  };
+  const now=Date.now()|0;
+  R.seeds.grain = now ^ 0x51a9;
+  R.seeds.tex   = (now+12345) ^ 0x9b37;
+  R.seeds.sun   = (now+7777) ^ 0x33dd77;
+  setBadge(badgeFx,true); queue();
+});
+
+function toggleBtn(el,key){ const pressed = el.getAttribute('aria-pressed')!=="false"; const next=!pressed; el.setAttribute('aria-pressed', String(next)); R.active[key]=next; queue(); }
+toggleFilter.addEventListener('click', ()=> toggleBtn(toggleFilter,'filter'));
+toggleSim.addEventListener('click', ()=> toggleBtn(toggleSim,'sim'));
+toggleFx.addEventListener('click', ()=> toggleBtn(toggleFx,'fx'));
+
+/* Random seeds button (does NOT touch sliders) */
+fxRandom.addEventListener('click', ()=>{
+  const now=(Date.now()|0) ^ (Math.random()*1e9|0);
+  R.seeds.grain = now ^ 0x22bbdd;
+  R.seeds.tex   = (now+202) ^ 0x33ccaa;
+  R.seeds.sun   = (now+808) ^ 0x55aa11;
+  queue();
+});
+
+/* File IO */
+async function openFile(file){
+  if(!file) return; srcBitmap=null; srcImg=null; nameBase=(file.name||'image').replace(/\.[a-z0-9]+$/i,'');
+  if('createImageBitmap' in window){
+    try{ srcBitmap=await createImageBitmap(file,{ imageOrientation:'from-image', colorSpaceConversion:'default' }); setStatus('image loaded'); fitPreviewSize(); setZoom(1); queue(); return; }catch(e){}
+  }
+  const img=new Image(); img.onload=()=>{ srcImg=img; setStatus('image loaded'); fitPreviewSize(); setZoom(1); queue(); };
+  img.onerror=()=> setStatus('Could not read image (try JPG/PNG).');
+  img.src=URL.createObjectURL(file);
+}
+document.getElementById('file').addEventListener('change', e=> openFile(e.target.files[0]));
+
+/* Export (full res) */
+function exportJpegFromSource(src, baseName){
+  const w=('width' in src)?src.width:src.naturalWidth, h=('height' in src)?src.height:src.naturalHeight;
+  const base=document.createElement('canvas'); base.width=w; base.height=h; const bx=base.getContext('2d',{willReadFrequently:true}); bx.drawImage(src,0,0,w,h);
+  let work=base;
+
+  if(R.filter && R.active.filter){ work = applyLensFilter(work, R.filter.type, R.filter.strength); }
+  if(R.sim && R.active.sim){
+    const id=work.getContext('2d').getImageData(0,0,w,h);
+    switch(R.sim.kind){
+      case 'nostalgic': applyNostalgicNeg(id, R.sim.params); break;
+      case 'chrome': applyClassicChrome(id, R.sim.params); break;
+      case 'astia': applyAstia(id, R.sim.params); break;
+      case 'acros': applyAcros(id, R.sim.params); break;
+      case 'velvia': applyVelvia(id, R.sim.params); break;
+    }
+    work.getContext('2d').putImageData(id,0,0);
+  }
+  if(R.fx && R.active.fx){
+    if(R.fx.grain && R.fx.grain.type!=='none' && R.fx.grain.amt>0){
+      const id=work.getContext('2d').getImageData(0,0,w,h);
+      const old=seed; seed=R.seeds.grain; addGrain(id, R.fx.grain.type, R.fx.grain.amt, w, h); seed=old;
+      work.getContext('2d').putImageData(id,0,0);
+    }
+    if(R.fx.texture>0){ work = applyTexture(work, R.fx.texture, R.seeds.tex); }
+    if(R.fx.sun>0){ work = applySunFade(work, R.fx.sun, R.seeds.sun); }
+    if(R.fx.vignette!==0){ work = applyVignette(work, R.fx.vignette); }
+  }
+
+  function saveBlob(blob){ const a=document.createElement('a'); a.download=(baseName||'image')+'_filmsim.jpg'; a.href=URL.createObjectURL(blob); a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000); }
+  if(work.toBlob){ work.toBlob(b=>{ if(b) saveBlob(b); else { const url=work.toDataURL('image/jpeg',1.0); fetch(url).then(r=>r.blob()).then(saveBlob); } }, 'image/jpeg', 1.0); }
+  else { const url=work.toDataURL('image/jpeg',1.0); fetch(url).then(r=>r.blob()).then(saveBlob); }
+}
+function exportJpeg(){
+  const s=currentSource(); if(!s){ alert('Load an image first.'); return; }
+  exportJpegFromSource(s, nameBase);
+}
+document.getElementById('saveJpeg').addEventListener('click', exportJpeg);
+
+/* Film Roll (batch, no preview) */
+const filmRollBtn=document.getElementById('filmRoll');
+const filmRollFiles=document.getElementById('filmRollFiles');
+filmRollBtn.addEventListener('click', ()=> filmRollFiles.click());
+filmRollFiles.addEventListener('change', async (e)=>{
+  const files=[...e.target.files]; if(!files.length){ return; }
+  setStatus(`Film Roll: processing ${files.length} file(s)…`);
+  for(const f of files){
+    try{
+      let src=null, baseName=(f.name||'image').replace(/\.[a-z0-9]+$/i,'');
+      if('createImageBitmap' in window){
+        try{ src=await createImageBitmap(f,{ imageOrientation:'from-image', colorSpaceConversion:'default' }); }
+        catch{ /* fallback */ }
+      }
+      if(!src){
+        src=new Image();
+        await new Promise((res,rej)=>{ src.onload=res; src.onerror=rej; src.src=URL.createObjectURL(f); });
+      }
+      exportJpegFromSource(src, baseName);
+    }catch(err){ console.error('Film Roll error:', err); }
+  }
+  setStatus('Film Roll complete.');
+});
+
+/* Init */
+setStatus('Ready'); fitPreviewSize(); updateBG();
+</script>
+</body>
+</html>
